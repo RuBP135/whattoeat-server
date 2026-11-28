@@ -34,16 +34,16 @@ class ModerationEntry(
     var id: Long = 0,
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "resource_type", nullable = false, updatable = false, length = 30)
-    var resourceType: ModerationResourceType,
+    @Column(nullable = false, length = 20)
+    var status: ModerationStatus = ModerationStatus.PENDING,
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false, length = 30)
     var operation: ModerationOperation,
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    var status: ModerationStatus = ModerationStatus.PENDING,
+    @Column(name = "resource_type", nullable = false, updatable = false, length = 30)
+    var resourceType: ModerationResourceType,
 
     @Column(name = "resource_id")
     var resourceId: Long? = null,
@@ -52,6 +52,9 @@ class ModerationEntry(
     @Column(nullable = false, updatable = false)
     var payload: String,
 
+    @Column(name = "reject_reason", length = 300)
+    var rejectReason: String? = null,
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "submitter_id", nullable = false, updatable = false)
     var submitter: AccountEntry,
@@ -59,9 +62,6 @@ class ModerationEntry(
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "moderator_id")
     var moderator: AccountEntry? = null,
-
-    @Column(name = "reject_reason", length = 300)
-    var rejectReason: String? = null,
 
     @Column(name = "created_at", nullable = false, updatable = false)
     var createdAt: Instant,
