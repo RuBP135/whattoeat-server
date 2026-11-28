@@ -182,7 +182,7 @@ public class SecurityConfig {
         decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(List.of(
                 timestampValidator,
                 new JwtTypeValidator("JWT"),
-                new JwtClaimValidator<String>(JwtClaimNames.SUB, SecurityConfig::isValidUserId),
+                new JwtClaimValidator<>(JwtClaimNames.SUB, SecurityConfig::isValidUserId),
                 new JwtClaimValidator<>(JwtClaimNames.IAT, Instant.class::isInstance),
                 new JwtClaimValidator<String>("token_type", tokenType::equals),
                 new JwtClaimValidator<>("role", value ->
