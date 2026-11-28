@@ -28,7 +28,6 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -185,7 +184,7 @@ public class SecurityConfig {
         decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(List.of(
                 timestampValidator,
                 new JwtTypeValidator("JWT"),
-                new JwtClaimValidator<String>(JwtClaimNames.SUB, StringUtils::hasText),
+                new JwtClaimValidator<String>(JwtClaimNames.SUB, SecurityConfig::isValidUserId),
                 new JwtClaimValidator<>(JwtClaimNames.IAT, Instant.class::isInstance),
                 new JwtClaimValidator<String>("token_type", tokenType::equals),
                 new JwtClaimValidator<>("role", value ->
@@ -193,6 +192,15 @@ public class SecurityConfig {
         )));
 
         return decoder;
+    }
+
+    private static boolean isValidUserId(String subject) {
+        try {
+            Long.parseLong(subject);
+            return true;
+        } catch (NumberFormatException exception) {
+            return false;
+        }
     }
 
     private ECPublicKey publicKey(JwtProperties jwtProperties){
