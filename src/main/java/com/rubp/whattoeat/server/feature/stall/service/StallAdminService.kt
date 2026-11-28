@@ -12,10 +12,10 @@ import com.rubp.whattoeat.server.feature.stall.exception.LocationUnavailableExce
 import com.rubp.whattoeat.server.feature.stall.exception.StallCategoryUnavailableException
 import com.rubp.whattoeat.server.feature.stall.exception.StallNotFoundException
 import com.rubp.whattoeat.server.feature.stall.exception.StallSlotOccupiedException
-import com.rubp.whattoeat.server.feature.stall.model.AdminStallResponse
 import com.rubp.whattoeat.server.feature.stall.model.ChangeStallActiveRequest
 import com.rubp.whattoeat.server.feature.stall.model.CreateStallRequest
 import com.rubp.whattoeat.server.feature.stall.model.ReplaceStallCategoriesRequest
+import com.rubp.whattoeat.server.feature.stall.model.StallAdminResponse
 import com.rubp.whattoeat.server.feature.stall.model.StallCategoryResponse
 import com.rubp.whattoeat.server.feature.stall.model.UpdateStallRequest
 import org.springframework.dao.DataIntegrityViolationException
@@ -29,15 +29,15 @@ class StallAdminService(
     private val locationRepository: LocationRepository,
     private val adminAuditService: AdminAuditService
 ) {
-    fun listStalls(locationId: Long?, categoryId: Long?, active: Boolean?): List<AdminStallResponse> {
+    fun listStalls(locationId: Long?, categoryId: Long?, active: Boolean?): List<StallAdminResponse> {
         return stallRepository.findAll(locationId, categoryId, active).map { stall ->
-            AdminStallResponse(stall.id, stall.slot, stall.name, stall.location.id, stall.active)
+            StallAdminResponse(stall.id, stall.slot, stall.name, stall.location.id, stall.active)
         }
     }
 
-    fun getStall(stallId: Long): AdminStallResponse {
+    fun getStall(stallId: Long): StallAdminResponse {
         val stall = stallRepository.findById(stallId).orElseThrow { StallNotFoundException() }
-        return AdminStallResponse(stall.id, stall.slot, stall.name, stall.location.id, stall.active)
+        return StallAdminResponse(stall.id, stall.slot, stall.name, stall.location.id, stall.active)
     }
 
     @Transactional(readOnly = true)
@@ -50,7 +50,7 @@ class StallAdminService(
     }
 
     @Transactional
-    fun createStall(request: CreateStallRequest): AdminStallResponse {
+    fun createStall(request: CreateStallRequest): StallAdminResponse {
         val location = locationRepository.findById(request.locationId)
             .orElseThrow { LocationUnavailableException() }
         val stall = stallRepository.save(
@@ -66,7 +66,7 @@ class StallAdminService(
             stall.slot
         )
 
-        return AdminStallResponse(stall.id, stall.slot, stall.name, location.id, stall.active)
+        return StallAdminResponse(stall.id, stall.slot, stall.name, location.id, stall.active)
     }
 
     @Transactional
