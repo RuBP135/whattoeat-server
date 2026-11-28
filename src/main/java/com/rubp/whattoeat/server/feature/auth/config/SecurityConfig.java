@@ -75,14 +75,12 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/auth/refresh",
-                                "/api/auth/login"
-                        ).permitAll()
-                        .requestMatchers(
-                                HttpMethod.POST,
+                                "/api/auth/login",
                                 "/api/accounts/register/start/email",
                                 "/api/accounts/register/verify/email",
                                 "/api/accounts/register/complete/email"
                         ).permitAll()
+                        .requestMatchers("/api/moderations").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
                         .anyRequest().authenticated()
                 )
