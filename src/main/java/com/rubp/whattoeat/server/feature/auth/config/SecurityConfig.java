@@ -80,7 +80,7 @@ public class SecurityConfig {
                                 "/api/accounts/register/verify/email",
                                 "/api/accounts/register/complete/email"
                         ).permitAll()
-                        .requestMatchers("/api/moderations").authenticated()
+                        .requestMatchers("/api/moderations/**").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
                         .anyRequest().authenticated()
                 )
