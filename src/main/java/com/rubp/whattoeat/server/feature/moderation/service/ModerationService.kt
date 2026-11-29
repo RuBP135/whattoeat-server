@@ -36,7 +36,7 @@ class ModerationService(
         }
     }
 
-    fun submit(
+    fun submitModeration(
         operation: ModerationOperation,
         resourceType: ModerationResourceType,
         resourceId: Long? = null,

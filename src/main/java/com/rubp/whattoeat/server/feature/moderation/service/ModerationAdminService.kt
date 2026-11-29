@@ -57,7 +57,7 @@ class ModerationAdminService(
     }
 
     @Transactional
-    fun approve(moderatorId: Long, moderationId: Long) {
+    fun approveModeration(moderatorId: Long, moderationId: Long) {
         val moderation = moderationRepository.findByIdForUpdate(moderationId) ?: throw ModerationNotFoundException()
         if (moderation.status != ModerationStatus.PENDING) throw ModerationNotPendingException()
         val handler = handlerMap[moderation.resourceType] ?: error("No ModerationHandler registered for ${moderation.resourceType}")
@@ -79,7 +79,7 @@ class ModerationAdminService(
     }
 
     @Transactional
-    fun reject(moderatorId: Long, moderationId: Long, request: ModerationRejectRequest) {
+    fun rejectModeration(moderatorId: Long, moderationId: Long, request: ModerationRejectRequest) {
         val moderation = moderationRepository.findByIdForUpdate(moderationId) ?: throw ModerationNotFoundException()
         if (moderation.status != ModerationStatus.PENDING) throw ModerationNotPendingException()
         val moderator = accountRepository.getReferenceById(moderatorId)

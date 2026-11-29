@@ -32,22 +32,22 @@ class ModerationAdminController(
 
     @PostMapping("/{moderationId}/approve")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun approve(
+    fun approveModeration(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable("moderationId") moderationId: Long
     ) {
         val moderatorId = jwt.requireUserId()
-        moderationAdminService.approve(moderatorId, moderationId)
+        moderationAdminService.approveModeration(moderatorId, moderationId)
     }
 
     @PostMapping("/{moderationId}/reject")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun reject(
+    fun rejectModeration(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable("moderationId") moderationId: Long,
         @Valid @RequestBody(required = false) request: ModerationRejectRequest?
     ) {
         val moderatorId = jwt.requireUserId()
-        moderationAdminService.reject(moderatorId, moderationId, request ?: ModerationRejectRequest())
+        moderationAdminService.rejectModeration(moderatorId, moderationId, request ?: ModerationRejectRequest())
     }
 }
