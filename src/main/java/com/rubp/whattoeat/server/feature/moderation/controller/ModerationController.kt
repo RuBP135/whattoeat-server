@@ -16,7 +16,7 @@ class ModerationController(
 ) {
 
     @GetMapping
-    fun listModeration(@AuthenticationPrincipal jwt: Jwt): List<ModerationResponse> {
+    fun listModerations(@AuthenticationPrincipal jwt: Jwt): List<ModerationResponse> {
         val userId = jwt.requireUserId()
         return moderationService.listModerations(userId)
     }
