@@ -1,14 +1,24 @@
 package com.rubp.whattoeat.server.feature.moderation.service
 
+import com.rubp.whattoeat.server.feature.account.data.AccountRepository
+import com.rubp.whattoeat.server.feature.moderation.data.ModerationEntry
 import com.rubp.whattoeat.server.feature.moderation.data.ModerationRepository
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationOperation
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationPayload
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceType
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationStatus
 import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
 import org.springframework.stereotype.Service
 import tools.jackson.databind.json.JsonMapper
+import java.time.Clock
+import java.time.Instant
 
 @Service
 class ModerationService(
     private val moderationRepository: ModerationRepository,
-    private val jsonMapper: JsonMapper
+    private val accountRepository: AccountRepository,
+    private val jsonMapper: JsonMapper,
+    private val clock: Clock
 ) {
     fun listModerations(userId: Long): List<ModerationResponse> {
         return moderationRepository.findBySubmitterId(userId).map {
@@ -24,5 +34,44 @@ class ModerationService(
                 it.moderatedAt
             )
         }
+    }
+
+    fun submit(
+        operation: ModerationOperation,
+        resourceType: ModerationResourceType,
+        resourceId: Long? = null,
+        payload: ModerationPayload,
+        submitterId: Long
+    ): ModerationResponse {
+        when (operation) {
+            ModerationOperation.CREATE -> require(resourceId == null) { "resourceId must be null for CREATE" }
+            ModerationOperation.UPDATE -> require(resourceId != null) { "resourceId must not be null for UPDATE" }
+        }
+
+        val submitter = accountRepository.getReferenceById(submitterId)
+
+        val moderation = moderationRepository.save(
+            ModerationEntry(
+                status = ModerationStatus.PENDING,
+                operation = operation,
+                resourceType = resourceType,
+                resourceId = resourceId,
+                payload = jsonMapper.writeValueAsString(payload),
+                submitter = submitter,
+                createdAt = Instant.now(clock)
+            )
+        )
+
+        return ModerationResponse(
+            moderation.id,
+            moderation.status,
+            moderation.operation,
+            moderation.resourceType,
+            moderation.resourceId,
+            jsonMapper.readTree(moderation.payload),
+            moderation.rejectReason,
+            moderation.createdAt,
+            moderation.moderatedAt
+        )
     }
 }
