@@ -19,6 +19,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.JwtValidationException;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -99,6 +100,28 @@ public class JwtTokenServiceTest {
                 () -> assertThrows(JwtException.class, () -> jwtAccessDecoder.decode(accessToken), "Access Token"),
                 () -> assertThrows(JwtException.class, () -> jwtRefreshDecoder.decode(refreshToken), "Refresh Token")
         );
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "ACCESS, user-123",
+            "ACCESS, 9223372036854775808",
+            "REFRESH, user-123",
+            "REFRESH, 9223372036854775808"
+    })
+    public void decode_shouldRejectTokenWithInvalidSubject(JwtTokenType tokenType, String subject) {
+        Jwt original = jwtTokenService.createJwt(123L, Role.USER, tokenType);
+        JwsHeader header = JwsHeader.with(SignatureAlgorithm.ES256)
+                .headers(headers -> headers.putAll(original.getHeaders()))
+                .build();
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .claims(values -> values.putAll(original.getClaims()))
+                .subject(subject)
+                .build();
+        String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        JwtDecoder decoder = tokenType == JwtTokenType.ACCESS ? jwtAccessDecoder : jwtRefreshDecoder;
+
+        assertThrows(JwtValidationException.class, () -> decoder.decode(token));
     }
 
     @Test

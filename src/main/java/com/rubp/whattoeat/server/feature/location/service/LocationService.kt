@@ -2,7 +2,9 @@ package com.rubp.whattoeat.server.feature.location.service
 
 import com.rubp.whattoeat.server.feature.location.data.BuildingRepository
 import com.rubp.whattoeat.server.feature.location.data.CampusRepository
+import com.rubp.whattoeat.server.feature.location.data.LocationEntry
 import com.rubp.whattoeat.server.feature.location.data.LocationRepository
+import com.rubp.whattoeat.server.feature.location.exception.LocationNotFoundException
 import com.rubp.whattoeat.server.feature.location.model.BuildingTreeResponse
 import com.rubp.whattoeat.server.feature.location.model.CampusTreeResponse
 import com.rubp.whattoeat.server.feature.location.model.LocationResponse
@@ -15,6 +17,10 @@ class LocationService(
     private val buildingRepository: BuildingRepository,
     private val locationRepository: LocationRepository
 ) {
+    fun requireLocation(locationId: Long): LocationEntry {
+        return locationRepository.findById(locationId).orElseThrow { LocationNotFoundException() }
+    }
+
     @Transactional(readOnly = true)
     fun listLocations(): List<CampusTreeResponse> {
         val campuses = campusRepository.findAll()

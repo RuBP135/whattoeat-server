@@ -1,6 +1,6 @@
 package com.rubp.whattoeat.server.feature.stall.model
 
-data class AdminStallResponse(
+data class StallAdminResponse(
     val id: Long,
     val slot: Int,
     val name: String,

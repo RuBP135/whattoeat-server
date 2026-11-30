@@ -1,9 +1,9 @@
 package com.rubp.whattoeat.server.feature.stall.controller
 
-import com.rubp.whattoeat.server.feature.stall.model.AdminStallResponse
 import com.rubp.whattoeat.server.feature.stall.model.ChangeStallActiveRequest
 import com.rubp.whattoeat.server.feature.stall.model.CreateStallRequest
 import com.rubp.whattoeat.server.feature.stall.model.ReplaceStallCategoriesRequest
+import com.rubp.whattoeat.server.feature.stall.model.StallAdminResponse
 import com.rubp.whattoeat.server.feature.stall.model.StallCategoryResponse
 import com.rubp.whattoeat.server.feature.stall.model.UpdateStallRequest
 import com.rubp.whattoeat.server.feature.stall.service.StallAdminService
@@ -31,12 +31,12 @@ class StallAdminController(
         @RequestParam("locationId", required = false) locationId: Long?,
         @RequestParam("categoryId", required = false) categoryId: Long?,
         @RequestParam("active", required = false) active: Boolean?
-    ): List<AdminStallResponse> {
+    ): List<StallAdminResponse> {
         return stallAdminService.listStalls(locationId, categoryId, active)
     }
 
     @GetMapping("/{stallId}")
-    fun getStall(@PathVariable("stallId") stallId: Long): AdminStallResponse {
+    fun getStall(@PathVariable("stallId") stallId: Long): StallAdminResponse {
         return stallAdminService.getStall(stallId)
     }
 
@@ -47,7 +47,7 @@ class StallAdminController(
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    fun createStall(@Valid @RequestBody request: CreateStallRequest): AdminStallResponse {
+    fun createStall(@Valid @RequestBody request: CreateStallRequest): StallAdminResponse {
         return stallAdminService.createStall(request)
     }
 

@@ -1,17 +1,30 @@
 package com.rubp.whattoeat.server.feature.stall.service
 
+import com.rubp.whattoeat.server.feature.location.data.LocationEntry
+import com.rubp.whattoeat.server.feature.location.exception.LocationNotFoundException
+import com.rubp.whattoeat.server.feature.location.service.LocationService
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationOperation
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceType
+import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
+import com.rubp.whattoeat.server.feature.moderation.service.ModerationService
 import com.rubp.whattoeat.server.feature.stall.data.StallCategoryRepository
 import com.rubp.whattoeat.server.feature.stall.data.StallEntry
 import com.rubp.whattoeat.server.feature.stall.data.StallRepository
+import com.rubp.whattoeat.server.feature.stall.domain.StallModerationPayload
+import com.rubp.whattoeat.server.feature.stall.exception.LocationUnavailableException
 import com.rubp.whattoeat.server.feature.stall.exception.StallNotFoundException
+import com.rubp.whattoeat.server.feature.stall.model.CreateStallRequest
 import com.rubp.whattoeat.server.feature.stall.model.StallCategoryResponse
 import com.rubp.whattoeat.server.feature.stall.model.StallResponse
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class StallService(
     private val stallRepository: StallRepository,
-    private val stallCategoryRepository: StallCategoryRepository
+    private val stallCategoryRepository: StallCategoryRepository,
+    private val locationService: LocationService,
+    private val moderationService: ModerationService
 ) {
     fun listStalls(categoryId: Long?, locationId: Long?): List<StallResponse> {
         return stallRepository.findAll(locationId = locationId, categoryId = categoryId, active = true).map { stall ->
@@ -22,6 +35,24 @@ class StallService(
     fun getStall(stallId: Long): StallResponse {
         val stall = requireActiveStall(stallId)
         return StallResponse(stall.id, stall.slot, stall.name, stall.location.id)
+    }
+
+    @Transactional
+    fun submitStall(submitterId: Long, request: CreateStallRequest): ModerationResponse {
+        requireStallLocation(request.locationId)
+
+        val payload = StallModerationPayload(request.slot, request.name, request.locationId)
+        return moderationService.submitModeration(
+            submitterId = submitterId,
+            operation = ModerationOperation.CREATE,
+            resourceType = ModerationResourceType.STALL,
+            payload = payload
+        )
+    }
+
+    fun createStall(slot: Int, name: String, locationId: Long): StallEntry {
+        val location = requireStallLocation(locationId)
+        return stallRepository.save(StallEntry(slot = slot, name = name, location = location, active = false))
     }
 
     fun listCategories(): List<StallCategoryResponse> {
@@ -44,5 +75,13 @@ class StallService(
             throw StallNotFoundException()
         }
         return stall
+    }
+
+    internal fun requireStallLocation(locationId: Long): LocationEntry {
+        return try {
+            locationService.requireLocation(locationId)
+        } catch (_: LocationNotFoundException) {
+            throw LocationUnavailableException()
+        }
     }
 }
