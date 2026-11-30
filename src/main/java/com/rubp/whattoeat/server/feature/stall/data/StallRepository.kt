@@ -70,6 +70,21 @@ interface StallRepository : JpaRepository<StallEntry, Long> {
     )
     fun updateActiveById(@Param("id") id: Long, @Param("active") active: Boolean): Int
 
+    @Modifying
+    @Query(
+        value = """
+            update stall
+            set average_score = :averageScore, rating_count = :ratingCount
+            where id = :id
+        """,
+        nativeQuery = true
+    )
+    fun updateRatingSummaryById(
+        @Param("id") id: Long,
+        @Param("averageScore") averageScore: Double?,
+        @Param("ratingCount") ratingCount: Long
+    ): Int
+
     @Query(
         value = """
         select id

@@ -10,9 +10,11 @@ import com.rubp.whattoeat.server.feature.moderation.domain.ModerationOperation
 import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceType
 import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
 import com.rubp.whattoeat.server.feature.moderation.service.ModerationService
+import com.rubp.whattoeat.server.feature.rating.model.RatingSummary
 import com.rubp.whattoeat.server.feature.stall.exception.StallNotFoundException
 import com.rubp.whattoeat.server.feature.stall.service.StallService
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 
 @Service
@@ -25,6 +27,13 @@ class DishService(
         stallService.requireActiveStall(stallId)
         return dishRepository.findByStallId(stallId).map { dish ->
             DishResponse(dish.id, dish.name, dish.averageScore, dish.ratingCount)
+        }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    fun updateDishRatingSummaries(summaries: List<RatingSummary>) {
+        summaries.forEach { summary ->
+            dishRepository.updateRatingSummaryById(summary.resourceId, summary.averageScore, summary.ratingCount)
         }
     }
 

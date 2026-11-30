@@ -61,4 +61,19 @@ interface DishRepository : JpaRepository<DishEntry, Long> {
         nativeQuery = true
     )
     fun updateNameById(@Param("id") id: Long, @Param("name") name: String): Int
+
+    @Modifying
+    @Query(
+        value = """
+            update dish
+            set average_score = :averageScore, rating_count = :ratingCount
+            where id = :id
+        """,
+        nativeQuery = true
+    )
+    fun updateRatingSummaryById(
+        @Param("id") id: Long,
+        @Param("averageScore") averageScore: Double?,
+        @Param("ratingCount") ratingCount: Long
+    ): Int
 }

@@ -7,6 +7,7 @@ import com.rubp.whattoeat.server.feature.moderation.domain.ModerationOperation
 import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceType
 import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
 import com.rubp.whattoeat.server.feature.moderation.service.ModerationService
+import com.rubp.whattoeat.server.feature.rating.model.RatingSummary
 import com.rubp.whattoeat.server.feature.stall.data.StallCategoryRepository
 import com.rubp.whattoeat.server.feature.stall.data.StallEntry
 import com.rubp.whattoeat.server.feature.stall.data.StallRepository
@@ -17,6 +18,7 @@ import com.rubp.whattoeat.server.feature.stall.model.CreateStallRequest
 import com.rubp.whattoeat.server.feature.stall.model.StallCategoryResponse
 import com.rubp.whattoeat.server.feature.stall.model.StallResponse
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 
 @Service
@@ -34,6 +36,13 @@ class StallService(
 
     fun getStall(stallId: Long): StallResponse {
         return requireActiveStall(stallId).toStallResponse()
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    fun updateStallRatingSummaries(summaries: List<RatingSummary>) {
+        summaries.forEach { summary ->
+            stallRepository.updateRatingSummaryById(summary.resourceId, summary.averageScore, summary.ratingCount)
+        }
     }
 
     @Transactional
