@@ -1,5 +1,6 @@
 package com.rubp.whattoeat.server.feature.moderation.service
 
+import com.rubp.whattoeat.server.core.model.PageResponse
 import com.rubp.whattoeat.server.feature.account.data.AccountRepository
 import com.rubp.whattoeat.server.feature.audit.domain.AuditOperation
 import com.rubp.whattoeat.server.feature.audit.service.AdminAuditService
@@ -35,25 +36,37 @@ class ModerationAdminService(
         }
     }
 
+    @Transactional(readOnly = true)
     fun listModerations(
         status: ModerationStatus?,
-        resourceType: ModerationResourceType?
-    ): List<ModerationAdminResponse> = moderationRepository.findAll(status, resourceType).map {
-        ModerationAdminResponse(
-            it.id,
-            it.status,
-            it.operation,
-            it.resourceType,
-            it.resourceId,
-            jsonMapper.readTree(it.payload),
-            it.rejectReason,
-            it.submitter.id,
-            it.submitter.username,
-            it.moderator?.id,
-            it.moderator?.username,
-            it.createdAt,
-            it.moderatedAt
-        )
+        resourceType: ModerationResourceType?,
+        page: Int,
+        size: Int,
+    ): PageResponse<ModerationAdminResponse> {
+        val total = moderationRepository.countAll(status, resourceType)
+        val offset = page.toLong() * size
+        if (total == 0L || offset >= total || offset > Int.MAX_VALUE) {
+            return PageResponse(emptyList(), page, size, total)
+        }
+
+        val items = moderationRepository.findPage(status, resourceType, size, offset.toInt()).map {
+            ModerationAdminResponse(
+                it.id,
+                it.status,
+                it.operation,
+                it.resourceType,
+                it.resourceId,
+                jsonMapper.readTree(it.payload),
+                it.rejectReason,
+                it.submitter.id,
+                it.submitter.username,
+                it.moderator?.id,
+                it.moderator?.username,
+                it.createdAt,
+                it.moderatedAt
+            )
+        }
+        return PageResponse(items, page, size, total)
     }
 
     @Transactional

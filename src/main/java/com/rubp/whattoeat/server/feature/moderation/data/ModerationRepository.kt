@@ -17,12 +17,28 @@ interface ModerationRepository : JpaRepository<ModerationEntry, Long> {
             where (:status is null or moderation.status = :status)
             and (:resourceType is null or moderation.resourceType = :resourceType)
             order by moderation.createdAt, moderation.id
+            limit :size offset :offset
         """
     )
-    fun findAll(
+    fun findPage(
         @Param("status") status: ModerationStatus?,
         @Param("resourceType") resourceType: ModerationResourceType?,
+        @Param("size") size: Int,
+        @Param("offset") offset: Int
     ): List<ModerationEntry>
+
+    @Query(
+        """
+            select count(moderation)
+            from ModerationEntry moderation
+            where (:status is null or moderation.status = :status)
+            and (:resourceType is null or moderation.resourceType = :resourceType)
+        """
+    )
+    fun countAll(
+        @Param("status") status: ModerationStatus?,
+        @Param("resourceType") resourceType: ModerationResourceType?
+    ): Long
 
     @Query(
         """
