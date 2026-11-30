@@ -32,7 +32,7 @@ interface ModerationRepository : JpaRepository<ModerationEntry, Long> {
             order by moderation.createdAt desc, moderation.id desc
         """
     )
-    fun findBySubmitterId(
+    fun findAllBySubmitterId(
         @Param("submitterId") submitterId: Long,
     ): List<ModerationEntry>
 

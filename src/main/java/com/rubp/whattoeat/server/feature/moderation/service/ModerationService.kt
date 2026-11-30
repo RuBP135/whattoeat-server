@@ -20,8 +20,8 @@ class ModerationService(
     private val jsonMapper: JsonMapper,
     private val clock: Clock
 ) {
-    fun listModerations(userId: Long): List<ModerationResponse> {
-        return moderationRepository.findBySubmitterId(userId).map {
+    fun listModerations(submitterId: Long): List<ModerationResponse> {
+        return moderationRepository.findAllBySubmitterId(submitterId).map {
             ModerationResponse(
                 it.id,
                 it.status,
