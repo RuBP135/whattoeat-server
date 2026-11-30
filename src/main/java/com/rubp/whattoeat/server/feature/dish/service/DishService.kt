@@ -1,20 +1,46 @@
 package com.rubp.whattoeat.server.feature.dish.service
 
 import com.rubp.whattoeat.server.feature.dish.data.DishRepository
+import com.rubp.whattoeat.server.feature.dish.domain.DishModerationPayload
+import com.rubp.whattoeat.server.feature.dish.exception.DishAlreadyExistsException
+import com.rubp.whattoeat.server.feature.dish.model.DishRequest
 import com.rubp.whattoeat.server.feature.dish.model.DishResponse
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationOperation
+import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceType
+import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
+import com.rubp.whattoeat.server.feature.moderation.service.ModerationService
 import com.rubp.whattoeat.server.feature.stall.service.StallService
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 @Service
 class DishService(
     private val dishRepository: DishRepository,
-    private val stallService: StallService
+    private val stallService: StallService,
+    private val moderationService: ModerationService
 ) {
     fun listDishes(stallId: Long): List<DishResponse> {
         stallService.requireActiveStall(stallId)
-
         return dishRepository.findByStallId(stallId).map { dish ->
             DishResponse(dish.id, dish.name)
         }
+    }
+
+    @Transactional
+    fun submitDish(
+        submitterId: Long,
+        stallId: Long,
+        request: DishRequest
+    ): ModerationResponse {
+        stallService.requireActiveStall(stallId)
+        if (dishRepository.existsByStallIdAndName(stallId, request.name)) throw DishAlreadyExistsException()
+
+        val payload = DishModerationPayload(request.name, stallId)
+        return moderationService.submitModeration(
+            submitterId = submitterId,
+            operation = ModerationOperation.CREATE,
+            resourceType = ModerationResourceType.DISH,
+            payload = payload
+        )
     }
 }

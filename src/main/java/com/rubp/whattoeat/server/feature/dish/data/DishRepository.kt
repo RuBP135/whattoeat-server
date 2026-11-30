@@ -17,6 +17,8 @@ interface DishRepository : JpaRepository<DishEntry, Long> {
     )
     fun findByStallId(@Param("stallId") stallId: Long): List<DishEntry>
 
+    fun existsByStallIdAndName(stallId: Long, name: String): Boolean
+
     @Query(
         value = """
         select name
