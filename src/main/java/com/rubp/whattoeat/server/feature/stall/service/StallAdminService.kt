@@ -71,12 +71,11 @@ class StallAdminService(
 
     @Transactional
     fun updateStall(stallId: Long, request: UpdateStallRequest) {
+        requireStall(stallId)
+
         val locationId = request.locationId
         val location = locationId?.let {
-            locationRepository.findById(it).orElseThrow {
-                requireStall(stallId)
-                LocationUnavailableException()
-            }
+            locationRepository.findById(it).orElseThrow { LocationUnavailableException() }
         }
 
         val updated = try {
