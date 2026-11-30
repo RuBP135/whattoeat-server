@@ -7,6 +7,8 @@ import com.rubp.whattoeat.server.feature.moderation.domain.ModerationOperation
 import com.rubp.whattoeat.server.feature.moderation.domain.ModerationPayload
 import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceType
 import com.rubp.whattoeat.server.feature.moderation.domain.ModerationStatus
+import com.rubp.whattoeat.server.feature.moderation.exception.ModerationNotFoundException
+import com.rubp.whattoeat.server.feature.moderation.exception.ModerationNotPendingException
 import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
@@ -78,5 +80,17 @@ class ModerationService(
             moderation.createdAt,
             moderation.moderatedAt
         )
+    }
+
+    @Transactional
+    fun cancelModeration(
+        submitterId: Long,
+        moderationId: Long
+    ) {
+        val moderation = moderationRepository.findByIdForUpdate(moderationId) ?: throw ModerationNotFoundException()
+        if (moderation.submitter.id != submitterId) throw ModerationNotFoundException()
+        if (moderation.status != ModerationStatus.PENDING) throw ModerationNotPendingException()
+
+        moderationRepository.deleteById(moderationId)
     }
 }
