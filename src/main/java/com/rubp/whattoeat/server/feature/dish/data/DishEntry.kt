@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import jakarta.persistence.UniqueConstraint
+import org.hibernate.annotations.ColumnDefault
 import org.hibernate.annotations.OnDelete
 import org.hibernate.annotations.OnDeleteAction
 
@@ -31,4 +32,11 @@ class DishEntry(
     @JoinColumn(name = "stall_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     var stall: StallEntry
-)
+) {
+    @Column(name = "average_score", insertable = false, updatable = false)
+    var averageScore: Double? = null
+
+    @Column(name = "rating_count", nullable = false, insertable = false, updatable = false)
+    @ColumnDefault("0")
+    var ratingCount: Long = 0
+}
