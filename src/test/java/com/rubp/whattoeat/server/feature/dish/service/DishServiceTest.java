@@ -1,5 +1,6 @@
 package com.rubp.whattoeat.server.feature.dish.service;
 
+import com.rubp.whattoeat.server.feature.dish.data.DishEntry;
 import com.rubp.whattoeat.server.feature.dish.data.DishRepository;
 import com.rubp.whattoeat.server.feature.dish.domain.DishModerationPayload;
 import com.rubp.whattoeat.server.feature.dish.exception.DishAlreadyExistsException;
@@ -18,6 +19,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.Instant;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -107,5 +109,26 @@ public class DishServiceTest {
         verify(stallService).requireActiveStall(12L);
         verify(dishRepository).existsByStallIdAndName(12L, "红烧肉");
         verifyNoInteractions(moderationService);
+    }
+
+    @Test
+    public void submitDishRename_shouldSubmitNewNameWithStallAndDishIds() {
+        long dishId = 7L;
+        long stallId = 12L;
+        StallEntry stall = mock(StallEntry.class);
+        when(stall.getId()).thenReturn(stallId);
+        when(stall.getActive()).thenReturn(true);
+        when(dishRepository.findById(dishId)).thenReturn(Optional.of(new DishEntry(dishId, "Mapo tofu", stall)));
+        when(dishRepository.findIdByStallIdAndName(stallId, "Mapo Tofu")).thenReturn(dishId);
+
+        dishService.submitDishRename(123L, dishId, new DishRequest("  Mapo Tofu  "));
+
+        verify(moderationService).submitModeration(
+                123L,
+                ModerationOperation.UPDATE,
+                ModerationResourceType.DISH,
+                new DishModerationPayload("Mapo Tofu", stallId),
+                dishId
+        );
     }
 }

@@ -5,8 +5,19 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import org.springframework.transaction.annotation.Transactional
+import java.util.Optional
 
 interface DishRepository : JpaRepository<DishEntry, Long> {
+    @Query(
+        """
+        select dish
+        from DishEntry dish
+        join fetch dish.stall
+        where dish.id = :id
+        """
+    )
+    override fun findById(@Param("id") id: Long): Optional<DishEntry>
+
     @Query(
         """
         select dish
@@ -18,6 +29,15 @@ interface DishRepository : JpaRepository<DishEntry, Long> {
     fun findByStallId(@Param("stallId") stallId: Long): List<DishEntry>
 
     fun existsByStallIdAndName(stallId: Long, name: String): Boolean
+
+    @Query(
+        """
+        select dish.id
+        from DishEntry dish
+        where dish.stall.id = :stallId and dish.name = :name
+        """
+    )
+    fun findIdByStallIdAndName(@Param("stallId") stallId: Long, @Param("name") name: String): Long?
 
     @Query(
         value = """
