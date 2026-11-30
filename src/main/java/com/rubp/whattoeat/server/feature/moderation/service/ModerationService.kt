@@ -9,6 +9,9 @@ import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceTyp
 import com.rubp.whattoeat.server.feature.moderation.domain.ModerationStatus
 import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
+import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.time.Clock
 import java.time.Instant
@@ -36,12 +39,13 @@ class ModerationService(
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     fun submitModeration(
+        submitterId: Long,
         operation: ModerationOperation,
         resourceType: ModerationResourceType,
-        resourceId: Long? = null,
         payload: ModerationPayload,
-        submitterId: Long
+        resourceId: Long? = null
     ): ModerationResponse {
         when (operation) {
             ModerationOperation.CREATE -> require(resourceId == null) { "resourceId must be null for CREATE" }
@@ -49,6 +53,7 @@ class ModerationService(
         }
 
         val submitter = accountRepository.getReferenceById(submitterId)
+        val payloadNode = jsonMapper.valueToTree<JsonNode>(payload)
 
         val moderation = moderationRepository.save(
             ModerationEntry(
@@ -56,7 +61,7 @@ class ModerationService(
                 operation = operation,
                 resourceType = resourceType,
                 resourceId = resourceId,
-                payload = jsonMapper.writeValueAsString(payload),
+                payload = jsonMapper.writeValueAsString(payloadNode),
                 submitter = submitter,
                 createdAt = Instant.now(clock)
             )
@@ -68,7 +73,7 @@ class ModerationService(
             moderation.operation,
             moderation.resourceType,
             moderation.resourceId,
-            jsonMapper.readTree(moderation.payload),
+            payloadNode,
             moderation.rejectReason,
             moderation.createdAt,
             moderation.moderatedAt
