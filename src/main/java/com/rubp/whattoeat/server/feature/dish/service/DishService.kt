@@ -24,7 +24,7 @@ class DishService(
     fun listDishes(stallId: Long): List<DishResponse> {
         stallService.requireActiveStall(stallId)
         return dishRepository.findByStallId(stallId).map { dish ->
-            DishResponse(dish.id, dish.name)
+            DishResponse(dish.id, dish.name, dish.averageScore, dish.ratingCount)
         }
     }
 

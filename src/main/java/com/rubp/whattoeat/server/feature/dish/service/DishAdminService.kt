@@ -27,7 +27,7 @@ class DishAdminService(
         stallRepository.findById(stallId).orElseThrow { StallNotFoundException() }
 
         return dishRepository.findByStallId(stallId).map { dish ->
-            DishResponse(dish.id, dish.name)
+            DishResponse(dish.id, dish.name, dish.averageScore, dish.ratingCount)
         }
     }
 
@@ -46,7 +46,7 @@ class DishAdminService(
             "audit.dish.create",
             dish.name
         )
-        return DishResponse(dish.id, dish.name)
+        return DishResponse(dish.id, dish.name, dish.averageScore, dish.ratingCount)
     }
 
     @Transactional

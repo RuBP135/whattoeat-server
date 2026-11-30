@@ -28,13 +28,12 @@ class StallService(
 ) {
     fun listStalls(categoryId: Long?, locationId: Long?): List<StallResponse> {
         return stallRepository.findAll(locationId = locationId, categoryId = categoryId, active = true).map { stall ->
-            StallResponse(stall.id, stall.slot, stall.name, stall.location.id)
+            stall.toStallResponse()
         }
     }
 
     fun getStall(stallId: Long): StallResponse {
-        val stall = requireActiveStall(stallId)
-        return StallResponse(stall.id, stall.slot, stall.name, stall.location.id)
+        return requireActiveStall(stallId).toStallResponse()
     }
 
     @Transactional
@@ -84,4 +83,13 @@ class StallService(
             throw LocationUnavailableException()
         }
     }
+
+    private fun StallEntry.toStallResponse(): StallResponse = StallResponse(
+        id = id,
+        slot = slot,
+        name = name,
+        locationId = location.id,
+        averageScore = averageScore,
+        ratingCount = ratingCount
+    )
 }

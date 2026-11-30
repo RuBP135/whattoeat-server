@@ -29,13 +29,13 @@ class StallAdminService(
 ) {
     fun listStalls(locationId: Long?, categoryId: Long?, active: Boolean?): List<StallAdminResponse> {
         return stallRepository.findAll(locationId, categoryId, active).map { stall ->
-            StallAdminResponse(stall.id, stall.slot, stall.name, stall.location.id, stall.active)
+            stall.toStallAdminResponse()
         }
     }
 
     fun getStall(stallId: Long): StallAdminResponse {
         val stall = stallRepository.findById(stallId).orElseThrow { StallNotFoundException() }
-        return StallAdminResponse(stall.id, stall.slot, stall.name, stall.location.id, stall.active)
+        return stall.toStallAdminResponse()
     }
 
     @Transactional(readOnly = true)
@@ -60,7 +60,7 @@ class StallAdminService(
             stall.slot
         )
 
-        return StallAdminResponse(stall.id, stall.slot, stall.name, stall.location.id, stall.active)
+        return stall.toStallAdminResponse()
     }
 
     @Transactional
@@ -154,4 +154,14 @@ class StallAdminService(
     private fun requireStall(stallId: Long) {
         stallRepository.findById(stallId).orElseThrow { StallNotFoundException() }
     }
+
+    private fun StallEntry.toStallAdminResponse(): StallAdminResponse = StallAdminResponse(
+        id = id,
+        slot = slot,
+        name = name,
+        locationId = location.id,
+        active = active,
+        averageScore = averageScore,
+        ratingCount = ratingCount
+    )
 }

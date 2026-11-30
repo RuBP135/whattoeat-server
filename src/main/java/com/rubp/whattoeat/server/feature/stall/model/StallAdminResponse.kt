@@ -5,5 +5,7 @@ data class StallAdminResponse(
     val slot: Int,
     val name: String,
     val locationId: Long,
-    val active: Boolean
+    val active: Boolean,
+    val averageScore: Double?,
+    val ratingCount: Long
 )
