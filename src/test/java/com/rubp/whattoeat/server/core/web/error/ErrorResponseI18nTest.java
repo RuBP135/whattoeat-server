@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,7 +38,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = ErrorResponseI18nTest.ProbeController.class, properties = "spring.profiles.active=test")
+@WebMvcTest(controllers = ErrorResponseI18nTest.ProbeController.class)
+@ActiveProfiles("test")
 @Import({SecurityConfig.class, JwtTokenService.class, ErrorResponseI18nTest.ProbeController.class})
 public class ErrorResponseI18nTest {
 
