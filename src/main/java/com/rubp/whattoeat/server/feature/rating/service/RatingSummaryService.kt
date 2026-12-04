@@ -5,6 +5,7 @@ import com.rubp.whattoeat.server.feature.rating.data.DishRatingRepository
 import com.rubp.whattoeat.server.feature.rating.data.RatingUpdatedDishRepository
 import com.rubp.whattoeat.server.feature.rating.data.RatingUpdatedStallRepository
 import com.rubp.whattoeat.server.feature.rating.data.StallRatingRepository
+import com.rubp.whattoeat.server.feature.rating.domain.RatingSummary
 import com.rubp.whattoeat.server.feature.rating.domain.diffFromIds
 import com.rubp.whattoeat.server.feature.rating.domain.diffFromSummaries
 import com.rubp.whattoeat.server.feature.rating.domain.toRatingSummaryMap
@@ -50,16 +51,18 @@ class RatingSummaryService(
 
             transactionTemplate.executeWithoutResult {
                 if (updatedStallIds.isNotEmpty()) {
-                    val stallSummaryMap = stallRatingRepository.findScoreRecords(updatedStallIds = updatedStallIds)
-                        .toRatingSummaryMap(stallMinCount, decayBase)
-                        .diffFromIds(updatedStallIds)
+                    val stallSummaryMap = updatedStallIds.chunkedToSummaryMap {
+                        stallRatingRepository.findScoreRecords(it)
+                            .toRatingSummaryMap(stallMinCount, decayBase)
+                    }.diffFromIds(updatedStallIds)
                     stallService.updateStallRatingSummaries(stallSummaryMap)
                 }
 
                 if (updatedDishIds.isNotEmpty()) {
-                    val dishSummaryMap = dishRatingRepository.findScoreRecords(updatedDishIds)
-                        .toRatingSummaryMap(dishMinCount, decayBase)
-                        .diffFromIds(updatedDishIds)
+                    val dishSummaryMap = updatedDishIds.chunkedToSummaryMap {
+                        dishRatingRepository.findScoreRecords(it)
+                            .toRatingSummaryMap(dishMinCount, decayBase)
+                    }.diffFromIds(updatedDishIds)
                     dishService.updateDishRatingSummaries(dishSummaryMap)
                 }
             }
@@ -86,5 +89,19 @@ class RatingSummaryService(
             .toRatingSummaryMap(dishMinCount, decayBase)
             .diffFromSummaries(currentDishSummaries)
         dishService.updateDishRatingSummaries(dishSummaryMap)
+    }
+
+    private fun List<Long>.chunkedToSummaryMap(
+        action: (List<Long>) -> Map<Long, RatingSummary>
+    ): Map<Long, RatingSummary> { // 以泥电的数据量大小，基本无可能超出一个块，不过留个兜底，也提升下通用性
+        return buildMap {
+            this@chunkedToSummaryMap.chunked(CHUNK_SIZE).forEach {
+                putAll(action(it))
+            }
+        }
+    }
+
+    companion object {
+        private const val CHUNK_SIZE = 500
     }
 }
