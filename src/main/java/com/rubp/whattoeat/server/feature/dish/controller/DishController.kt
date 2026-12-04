@@ -29,7 +29,7 @@ class DishController(
     }
 
     @PostMapping("/stalls/{stallId}/dishes")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.ACCEPTED)
     fun submitDish(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable("stallId") stallId: Long,
@@ -40,7 +40,7 @@ class DishController(
     }
 
     @PatchMapping("/dishes/{dishId}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.ACCEPTED)
     fun submitDishRename(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable("dishId") dishId: Long,

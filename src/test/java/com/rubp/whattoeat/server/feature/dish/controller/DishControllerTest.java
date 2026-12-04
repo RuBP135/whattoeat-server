@@ -75,13 +75,13 @@ public class DishControllerTest {
     }
 
     @Test
-    public void submitDish_shouldReturnCreatedModerationAndTrimNameForUser() throws Exception {
+    public void submitDish_shouldReturnAcceptedWithModerationAndTrimNameForUser() throws Exception {
         Instant createdAt = Instant.parse("2026-11-30T04:00:00Z");
         ModerationResponse response = createModerationResponse("红烧肉", 12L, createdAt);
         when(dishService.submitDish(eq(123L), eq(12L), any(DishRequest.class))).thenReturn(response);
 
         performSubmit(Role.USER, 123L, 12L, "{\"name\": \"  红烧肉  \"}")
-                .andExpect(status().isCreated())
+                .andExpect(status().isAccepted())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(55))
                 .andExpect(jsonPath("$.status").value("PENDING"))
@@ -106,7 +106,7 @@ public class DishControllerTest {
         when(dishService.submitDish(eq(456L), eq(99L), any(DishRequest.class))).thenReturn(response);
 
         performSubmit(Role.ADMIN, 456L, 99L, "{\"name\": \"宫保鸡丁\"}")
-                .andExpect(status().isCreated())
+                .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.id").value(55))
                 .andExpect(jsonPath("$.payload.name").value("宫保鸡丁"))
                 .andExpect(jsonPath("$.payload.stallId").value(99));

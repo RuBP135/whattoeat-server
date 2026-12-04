@@ -33,7 +33,7 @@ class StallController(
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.ACCEPTED)
     fun submitStall(
         @AuthenticationPrincipal jwt: Jwt,
         @Valid @RequestBody request: CreateStallRequest
