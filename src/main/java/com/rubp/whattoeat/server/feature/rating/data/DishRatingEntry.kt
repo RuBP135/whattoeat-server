@@ -1,7 +1,6 @@
 package com.rubp.whattoeat.server.feature.rating.data
 
 import com.rubp.whattoeat.server.feature.dish.data.DishEntry
-import jakarta.persistence.CheckConstraint
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
@@ -12,16 +11,16 @@ import jakarta.persistence.Index
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
-import jakarta.persistence.UniqueConstraint
 import org.hibernate.annotations.OnDelete
 import org.hibernate.annotations.OnDeleteAction
 
 @Entity
 @Table(
     name = "dish_rating",
-    indexes = [Index(columnList = "dish_id")],
-    uniqueConstraints = [UniqueConstraint(columnNames = ["stall_rating_id", "dish_id"])],
-    check = [CheckConstraint(name = "ck_dish_rating_score", constraint = "score in (0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5)")],
+    indexes = [
+        Index(columnList = "dish_id, stall_rating_id"),
+        Index(columnList = "stall_rating_id"),
+    ]
 )
 class DishRatingEntry(
     @Id
