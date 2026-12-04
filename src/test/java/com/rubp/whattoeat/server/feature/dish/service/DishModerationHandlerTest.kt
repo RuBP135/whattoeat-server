@@ -13,6 +13,7 @@ import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import tools.jackson.databind.json.JsonMapper
+import java.time.Instant
 
 class DishModerationHandlerTest {
 
@@ -30,7 +31,10 @@ class DishModerationHandlerTest {
         val dishId = 7L
         `when`(dishRepository.findNameByIdForUpdate(dishId)).thenReturn("梅菜扣肉")
 
-        assertEquals(dishId, handler.apply(ModerationOperation.UPDATE, dishId, renamePayload))
+        assertEquals(
+            dishId,
+            handler.apply(ModerationOperation.UPDATE, dishId, 1L, Instant.EPOCH, renamePayload)
+        )
 
         val inOrder = inOrder(dishRepository, stallService)
         inOrder.verify(dishRepository).findNameByIdForUpdate(dishId)
@@ -43,7 +47,10 @@ class DishModerationHandlerTest {
         val dishId = 7L
         `when`(dishRepository.findNameByIdForUpdate(dishId)).thenReturn("东坡肉")
 
-        assertEquals(dishId, handler.apply(ModerationOperation.UPDATE, dishId, renamePayload))
+        assertEquals(
+            dishId,
+            handler.apply(ModerationOperation.UPDATE, dishId, 1L, Instant.EPOCH, renamePayload)
+        )
 
         verify(dishRepository, never()).updateNameById(anyLong(), anyString())
     }

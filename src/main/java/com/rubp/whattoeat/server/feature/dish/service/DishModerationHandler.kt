@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.readValue
+import java.time.Instant
 
 @Service
 class DishModerationHandler(
@@ -27,7 +28,13 @@ class DishModerationHandler(
     override val resourceType: ModerationResourceType = ModerationResourceType.DISH
 
     @Transactional(propagation = Propagation.MANDATORY)
-    override fun apply(operation: ModerationOperation, resourceId: Long?, payloadJson: String): Long {
+    override fun apply(
+        operation: ModerationOperation,
+        resourceId: Long?,
+        submitterId: Long,
+        createdAt: Instant,
+        payloadJson: String
+    ): Long {
         val payload = jsonMapper.readValue<DishModerationPayload>(payloadJson)
         return try {
             when (operation) {

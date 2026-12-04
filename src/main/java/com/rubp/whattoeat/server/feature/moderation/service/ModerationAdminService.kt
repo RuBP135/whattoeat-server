@@ -74,7 +74,13 @@ class ModerationAdminService(
         val moderation = moderationRepository.findByIdForUpdate(moderationId) ?: throw ModerationNotFoundException()
         if (moderation.status != ModerationStatus.PENDING) throw ModerationNotPendingException()
         val handler = handlerMap[moderation.resourceType] ?: error("No ModerationHandler registered for ${moderation.resourceType}")
-        val resourceId = handler.apply(moderation.operation, moderation.resourceId, moderation.payload)
+        val resourceId = handler.apply(
+            moderation.operation,
+            moderation.resourceId,
+            checkNotNull(moderation.submitter.id),
+            moderation.createdAt,
+            moderation.payload
+        )
         val moderator = accountRepository.getReferenceById(moderatorId)
 
         moderation.status = ModerationStatus.APPROVED

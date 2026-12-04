@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.readValue
+import java.time.Instant
 
 @Service
 class StallModerationHandler(
@@ -19,8 +20,16 @@ class StallModerationHandler(
     override val resourceType: ModerationResourceType = ModerationResourceType.STALL
 
     @Transactional(propagation = Propagation.MANDATORY)
-    override fun apply(operation: ModerationOperation, resourceId: Long?, payloadJson: String): Long {
-        check(operation == ModerationOperation.CREATE) { "Unsupported stall moderation operation: $operation" }
+    override fun apply(
+        operation: ModerationOperation,
+        resourceId: Long?,
+        submitterId: Long,
+        createdAt: Instant,
+        payloadJson: String
+    ): Long {
+        check(operation == ModerationOperation.CREATE) {
+            "Unsupported stall moderation operation: $operation"
+        }
         val payload = jsonMapper.readValue<StallModerationPayload>(payloadJson)
         return stallService.createStall(payload.slot, payload.name, payload.locationId).id
     }
