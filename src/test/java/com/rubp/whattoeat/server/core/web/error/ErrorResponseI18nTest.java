@@ -5,6 +5,8 @@ import com.rubp.whattoeat.server.feature.auth.config.SecurityConfig;
 import com.rubp.whattoeat.server.feature.auth.domain.JwtTokenType;
 import com.rubp.whattoeat.server.feature.auth.service.JwtTokenService;
 import com.rubp.whattoeat.server.testsupport.JwtTestKeys;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -13,13 +15,16 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -134,6 +139,55 @@ public class ErrorResponseI18nTest {
     }
 
     @Test
+    public void validationCustomMessage_shouldReturnLocalizedCustomMessage() throws Exception {
+        performValidationRequest("/api/test/validation/custom", null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("该档口下已存在同名菜品"));
+
+        performValidationRequest("/api/test/validation/custom", "en-US")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("A dish with this name already exists in this stall"));
+    }
+
+    @Test
+    public void validationDefaultMessage_shouldFallbackToGenericInvalidParameter() throws Exception {
+        performValidationRequest("/api/test/validation/default", null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("请求参数无效"));
+
+        performValidationRequest("/api/test/validation/default", "en-US")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"));
+    }
+
+    @Test
+    public void validationLiteralOrUnknownKey_shouldFallbackToGenericInvalidParameter() throws Exception {
+        performValidationRequest("/api/test/validation/literal", null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("请求参数无效"));
+
+        performValidationRequest("/api/test/validation/literal", "en-US")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"));
+
+        performValidationRequest("/api/test/validation/missing-key", null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("请求参数无效"));
+
+        performValidationRequest("/api/test/validation/missing-key", "en-US")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
+                .andExpect(jsonPath("$.message").value("Invalid request parameters"));
+    }
+
+    @Test
     public void messageBundles_shouldHaveMatchingNonBlankEntries() throws IOException {
         Properties zhMessages = loadProperties("i18n/messages.properties");
         Properties enMessages = loadProperties("i18n/messages_en.properties");
@@ -155,6 +209,18 @@ public class ErrorResponseI18nTest {
         return properties;
     }
 
+    private ResultActions performValidationRequest(String path, String acceptLanguage) throws Exception {
+        String accessToken = jwtTokenService.createToken(123L, Role.USER, JwtTokenType.ACCESS);
+        var request = post(path)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"value\":\"\"}");
+        if (acceptLanguage != null) {
+            request.header(HttpHeaders.ACCEPT_LANGUAGE, acceptLanguage);
+        }
+        return mockMvc.perform(request);
+    }
+
     @RestController
     static class ProbeController {
 
@@ -169,6 +235,34 @@ public class ErrorResponseI18nTest {
 
         @PostMapping("/api/admin/test/protected")
         public void adminProtectedEndpoint() {
+        }
+
+        @PostMapping("/api/test/validation/custom")
+        public void validationCustom(@Valid @RequestBody CustomMessageRequest request) {
+        }
+
+        @PostMapping("/api/test/validation/default")
+        public void validationDefault(@Valid @RequestBody DefaultMessageRequest request) {
+        }
+
+        @PostMapping("/api/test/validation/literal")
+        public void validationLiteral(@Valid @RequestBody LiteralMessageRequest request) {
+        }
+
+        @PostMapping("/api/test/validation/missing-key")
+        public void validationMissingKey(@Valid @RequestBody MissingKeyMessageRequest request) {
+        }
+
+        record CustomMessageRequest(@NotBlank(message = "{dish.name_exists}") String value) {
+        }
+
+        record DefaultMessageRequest(@NotBlank String value) {
+        }
+
+        record LiteralMessageRequest(@NotBlank(message = "raw literal") String value) {
+        }
+
+        record MissingKeyMessageRequest(@NotBlank(message = "{nonexistent.validation.key}") String value) {
         }
     }
 

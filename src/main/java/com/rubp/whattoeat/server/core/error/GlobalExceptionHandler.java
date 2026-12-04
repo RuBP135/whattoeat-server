@@ -1,21 +1,27 @@
 package com.rubp.whattoeat.server.core.error;
 
+import jakarta.validation.ConstraintViolation;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.Locale;
 
 @NullMarked
 @RestControllerAdvice
@@ -25,9 +31,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private final ErrorResponseFactory errorResponseFactory;
+    private final MessageSource messageSource;
 
-    public GlobalExceptionHandler(ErrorResponseFactory errorResponseFactory) {
+    public GlobalExceptionHandler(ErrorResponseFactory errorResponseFactory, MessageSource messageSource) {
         this.errorResponseFactory = errorResponseFactory;
+        this.messageSource = messageSource;
     }
 
     @ExceptionHandler(Exception.class)
@@ -47,9 +55,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             HttpStatusCode status,
             WebRequest request
     ) {
+        String detail = resolveCustomMessage(exception.getFieldError());
+        ErrorResponse errorResponse = detail != null
+                ? new ErrorResponse("INVALID_REQUEST", detail)
+                : errorResponseFactory.create("INVALID_REQUEST", "error.request.invalid_parameter");
+
         return handleExceptionInternal(
                 exception,
-                errorResponseFactory.create("INVALID_REQUEST", "error.request.invalid_parameter"),
+                errorResponse,
                 headers,
                 status,
                 request
@@ -100,5 +113,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
 
         return super.handleExceptionInternal(exception, body, headers, statusCode, request);
+    }
+
+    private @Nullable String resolveCustomMessage(@Nullable ObjectError error) {
+        if (error == null) return null;
+        if (!error.contains(ConstraintViolation.class)) return null;
+        String template = error.unwrap(ConstraintViolation.class).getMessageTemplate();
+        if (!(template.length() >= 2 && template.startsWith("{") && template.endsWith("}"))) return null;
+
+        String key = template.substring(1, template.length() - 1);
+        Locale locale = LocaleContextHolder.getLocale();
+        boolean exists = messageSource.getMessage(key, null, null, locale) != null;
+        return exists ? error.getDefaultMessage() : null;
     }
 }
