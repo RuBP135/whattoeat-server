@@ -1,7 +1,6 @@
 package com.rubp.whattoeat.server.feature.rating.data
 
 import com.rubp.whattoeat.server.feature.dish.data.DishEntry
-import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
@@ -36,8 +35,5 @@ class DishRatingEntry(
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "dish_id", nullable = false, updatable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    var dish: DishEntry,
-
-    @Column(nullable = false)
-    var score: Double
+    var dish: DishEntry
 )

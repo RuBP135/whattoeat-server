@@ -82,10 +82,10 @@ abstract class RatingSummaryRepositoryTest {
         )
         assertTrue(r1.id < r2.id && r2.id < r3.id && r3.id < r4.id)
 
-        val d3 = entityManager.persist(DishRatingEntry(stallRating = r3, dish = dish1, score = 0.5))
-        entityManager.persist(DishRatingEntry(stallRating = r4, dish = dish1, score = 1.0))
-        val d2 = entityManager.persist(DishRatingEntry(stallRating = r2, dish = dish1, score = 1.5))
-        entityManager.persist(DishRatingEntry(stallRating = r1, dish = dish2, score = 0.0))
+        val d3 = entityManager.persist(DishRatingEntry(stallRating = r3, dish = dish1))
+        entityManager.persist(DishRatingEntry(stallRating = r4, dish = dish1))
+        val d2 = entityManager.persist(DishRatingEntry(stallRating = r2, dish = dish1))
+        entityManager.persist(DishRatingEntry(stallRating = r1, dish = dish2))
         entityManager.flush()
         entityManager.clear()
         assertTrue(d3.id < d2.id)
@@ -189,11 +189,11 @@ abstract class RatingSummaryRepositoryTest {
         val r1 = entityManager.persist(
             StallRatingEntry(stall = stall, commenter = fixture.primaryCommenter, score = 4.0, createdAt = t1)
         )
-        entityManager.persist(DishRatingEntry(stallRating = r1, dish = dish, score = 0.0))
+        entityManager.persist(DishRatingEntry(stallRating = r1, dish = dish))
         val r2 = entityManager.persist(
             StallRatingEntry(stall = stall, commenter = fixture.primaryCommenter, score = 5.0, createdAt = t2)
         )
-        val dishRatingToDelete = entityManager.persist(DishRatingEntry(stallRating = r2, dish = dish, score = 0.0))
+        val dishRatingToDelete = entityManager.persist(DishRatingEntry(stallRating = r2, dish = dish))
         entityManager.flush()
         // 清空一级缓存后再删除 StallRatingEntry，避免缓存中残留由数据库外键 ON DELETE CASCADE 级联删除的 DishRatingEntry。
         entityManager.clear()
