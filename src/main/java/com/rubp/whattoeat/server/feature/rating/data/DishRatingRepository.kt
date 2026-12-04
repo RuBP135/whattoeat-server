@@ -1,6 +1,6 @@
 package com.rubp.whattoeat.server.feature.rating.data
 
-import com.rubp.whattoeat.server.feature.rating.model.RatingSummary
+import com.rubp.whattoeat.server.feature.rating.domain.RatingScoreRecord
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -8,19 +8,22 @@ import org.springframework.data.repository.query.Param
 interface DishRatingRepository : JpaRepository<DishRatingEntry, Long> {
     @Query(
         """
-            select dish.id,
-                case when count(rating.id) >= :minRatingCount
-                    then floor(avg(rating.score) * 10 + 0.5) / 10.0 else null end,
-                count(rating.id)
-            from DishEntry dish
-            left join DishRatingEntry rating on rating.dish.id = dish.id
-            group by dish.id, dish.averageScore, dish.ratingCount
-            having (case when count(rating.id) >= :minRatingCount
-                then floor(avg(rating.score) * 10 + 0.5) / 10.0 else null end)
-                is distinct from dish.averageScore
-                or count(rating.id) <> dish.ratingCount
-            order by dish.id
+            select dishRating.dish.id, stallRating.commenter.id, stallRating.score
+            from DishRatingEntry dishRating
+            join dishRating.stallRating stallRating
+            where dishRating.dish.id in :updatedDishIds
+            order by stallRating.createdAt desc, stallRating.id desc
         """
     )
-    fun findChangedSummaries(@Param("minRatingCount") minRatingCount: Long): List<RatingSummary>
+    fun findScoreRecords(@Param("updatedDishIds") updatedDishIds: List<Long>): List<RatingScoreRecord>
+
+    @Query(
+        """
+            select dishRating.dish.id, stallRating.commenter.id, stallRating.score
+            from DishRatingEntry dishRating
+            join dishRating.stallRating stallRating
+            order by stallRating.createdAt desc, stallRating.id desc
+        """
+    )
+    fun findAllScoreRecords(): List<RatingScoreRecord>
 }

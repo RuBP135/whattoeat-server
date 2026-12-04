@@ -7,7 +7,8 @@ import com.rubp.whattoeat.server.feature.moderation.domain.ModerationOperation
 import com.rubp.whattoeat.server.feature.moderation.domain.ModerationResourceType
 import com.rubp.whattoeat.server.feature.moderation.model.ModerationResponse
 import com.rubp.whattoeat.server.feature.moderation.service.ModerationService
-import com.rubp.whattoeat.server.feature.rating.model.RatingSummary
+import com.rubp.whattoeat.server.feature.rating.domain.RatingSummary
+import com.rubp.whattoeat.server.feature.rating.domain.ResourceRatingSummary
 import com.rubp.whattoeat.server.feature.stall.data.StallCategoryRepository
 import com.rubp.whattoeat.server.feature.stall.data.StallEntry
 import com.rubp.whattoeat.server.feature.stall.data.StallRepository
@@ -38,10 +39,14 @@ class StallService(
         return requireActiveStall(stallId).toStallResponse()
     }
 
+    fun listStallRatingSummaries(): List<ResourceRatingSummary> {
+        return stallRepository.findAllResourceRatingSummaries()
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
-    fun updateStallRatingSummaries(summaries: List<RatingSummary>) {
-        summaries.forEach { summary ->
-            stallRepository.updateRatingSummaryById(summary.resourceId, summary.averageScore, summary.ratingCount)
+    fun updateStallRatingSummaries(summaryMap: Map<Long, RatingSummary>) {
+        summaryMap.forEach { (stallId, summary) ->
+            stallRepository.updateRatingSummaryById(stallId, summary.averageScore, summary.ratingCount)
         }
     }
 

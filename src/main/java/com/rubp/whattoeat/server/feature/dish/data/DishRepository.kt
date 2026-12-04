@@ -1,5 +1,6 @@
 package com.rubp.whattoeat.server.feature.dish.data
 
+import com.rubp.whattoeat.server.feature.rating.domain.ResourceRatingSummary
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -61,6 +62,15 @@ interface DishRepository : JpaRepository<DishEntry, Long> {
         nativeQuery = true
     )
     fun updateNameById(@Param("id") id: Long, @Param("name") name: String): Int
+
+    @Query(
+        """
+        select dish.id, dish.averageScore, dish.ratingCount
+        from DishEntry dish
+        order by dish.id
+        """
+    )
+    fun findAllResourceRatingSummaries(): List<ResourceRatingSummary>
 
     @Modifying
     @Query(

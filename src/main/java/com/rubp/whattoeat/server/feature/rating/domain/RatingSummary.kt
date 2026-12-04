@@ -1,7 +1,6 @@
-package com.rubp.whattoeat.server.feature.rating.model
+package com.rubp.whattoeat.server.feature.rating.domain
 
 data class RatingSummary(
-    val resourceId: Long,
     val averageScore: Double?,
     val ratingCount: Long
 )
